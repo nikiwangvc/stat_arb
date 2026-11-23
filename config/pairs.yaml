@@ -1,0 +1,69 @@
+# Example roster covering the fixture. Supply the complete expiry roster for your dates.
+legs:
+  GC: &gold
+    kind: future
+    symbol: GC
+    rank: 1
+    roll_days: 35
+    expiries: [2024-10-29, 2024-11-26, 2024-12-27, 2025-01-29, 2025-02-26,
+               2025-03-27, 2025-04-28, 2025-05-28, 2025-06-26, 2025-07-29,
+               2025-08-27, 2025-09-26, 2025-10-29, 2025-11-25, 2025-12-29]
+    quote_unit: USD/troy_oz
+    model_unit: USD/troy_oz
+    price_factor: 1
+    multiplier: 100
+  GC2:
+    <<: *gold
+    rank: 2
+  GLD: &etf
+    kind: etf
+    symbol: GLD
+    quote_unit: USD/share
+    model_unit: USD/share
+    price_factor: 1
+    multiplier: 1
+  IAU:
+    <<: *etf
+    symbol: IAU
+  XOM: {<<: *etf, kind: equity, symbol: XOM}
+  CVX: {<<: *etf, kind: equity, symbol: CVX}
+  KO: {<<: *etf, kind: equity, symbol: KO}
+  PEP: {<<: *etf, kind: equity, symbol: PEP}
+  # The Databento adapter fills the live run's expiry rosters from definitions.
+  CL: &crude
+    {kind: future, symbol: CL, rank: 1, roll_days: 7, expiries: [],
+     quote_unit: USD/bbl, model_unit: USD/bbl, price_factor: 1, multiplier: 1000,
+     allow_nonpositive: true}
+  HO: &heating
+    {<<: *crude, symbol: HO, quote_unit: USD/gal, price_factor: 42, multiplier: 42000}
+  HO2: {<<: *heating, rank: 2}
+  SI: {<<: *gold, symbol: SI, expiries: [], multiplier: 5000}
+  ZW: &grain
+    {kind: future, symbol: ZW, rank: 1, roll_days: 25, expiries: [],
+     quote_unit: UScent/bu, model_unit: USD/bu, price_factor: 0.01, multiplier: 50}
+  ZS: {<<: *grain, symbol: ZS}
+
+pairs:
+  GC_GC2: {leg_a: GC, leg_b: GC2, method: calendar, hedge_ratio: 1}
+  GLD_IAU: {leg_a: GLD, leg_b: IAU, method: ols}
+  XOM_CVX: {leg_a: XOM, leg_b: CVX, method: ols}
+  KO_PEP: {leg_a: KO, leg_b: PEP, method: ols}
+  CL_HO: {leg_a: CL, leg_b: HO, method: unit, hedge_ratio: 1}
+  GC_SI: {leg_a: GC, leg_b: SI, method: ols}
+  ZW_ZS: {leg_a: ZW, leg_b: ZS, method: ols}
+  HO_HO2: {leg_a: HO, leg_b: HO2, method: calendar, hedge_ratio: 1}
+
+settings:
+  z_window: 20
+  volatility_window: 20
+  entry_z: 2.0
+  exit_z: 0.25
+  favorable_probability: 0.70
+  hmm_risk_weights: {low: 1.0, medium: 0.5, high: 0.0}
+  seed: 42
+  hmm_iterations: 200
+  hmm_tolerance: 0.001
+  state_confidence: 0.70
+  min_state_days: 25
+  min_hit_rate: 0.60
+  volatility_ratio: 1.25
