@@ -1,0 +1,1 @@
+{"request": {"dataset": "GLBX.MDP3", "symbols": "ZWH2,ZWK2,ZWN2,ZWU2,ZWZ2,ZWH3,ZWK3,ZWN3,ZWU3,ZWZ3,ZWH4,ZWK4,ZWN4,ZWU4,ZWZ4,ZWH5,ZWK5,ZWN5,ZWU5,ZWZ5,ZWH6,ZWK6,ZWN6,ZWU6,ZWZ6,ZWH7,ZWK7,ZWN7,ZWU7,ZWZ7", "stype_in": "raw_symbol", "start": "2023-01-01T00:00:00Z", "end": "2026-04-11T00:00:00Z", "schema": "definition"}, "reserved_cost_usd": 0.010628663003}

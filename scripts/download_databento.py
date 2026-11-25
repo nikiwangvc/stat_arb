@@ -111,6 +111,17 @@ def prepare(directory, definitions, bars, config, pair_name):
             (stage / name).replace(directory / name)
 
 
+def databento_key(env_file):
+    key = os.environ.get("DATABENTO_API_KEY")
+    if key or not env_file.is_file():
+        return key
+    for line in env_file.read_text().splitlines():
+        name, sep, value = line.partition("=")
+        if sep and name.strip() == "DATABENTO_API_KEY":
+            return value.strip().strip("\"'")
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pair", required=True, choices=("GC_GC2", "HO_HO2", "CL_HO", "GC_SI", "ZW_ZS"))
@@ -125,11 +136,12 @@ def main():
     pair = config["pairs"][args.pair]
     roots = sorted({config["legs"][pair[k]]["symbol"] for k in ("leg_a", "leg_b")})
     directory = Path("data/databento") / f"{args.pair}_{args.start}_{args.end}"
-    if not os.environ.get("DATABENTO_API_KEY"):
-        parser.exit(2, "Set DATABENTO_API_KEY locally for an account-specific estimate.\n")
+    key = databento_key(Path(__file__).resolve().parents[1] / ".env")
+    if not key:
+        parser.exit(2, "Set DATABENTO_API_KEY in the project .env or environment for an account-specific estimate.\n")
     import databento as db
 
-    client = db.Historical(key=os.environ["DATABENTO_API_KEY"])
+    client = db.Historical(key=key)
     request = dict(dataset="GLBX.MDP3", start=str(args.start), end=str(args.end),
                    symbols=[r + ".FUT" for r in roots], stype_in="parent")
     if acquire(client, request, directory, args.download):

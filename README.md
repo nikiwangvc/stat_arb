@@ -2,6 +2,49 @@
 
 Generate end-of-session pair-spread targets and contract-level prices for a separate backtester. The project has three equity/ETF pairs and five commodity-futures pairs. GC/GC2 models the first and second eligible gold expiries under the configured roll rule.
 
+## Real-data evaluation through November 23, 2026
+
+**KO/PEP is the first candidate for a costed out-of-sample test.** It had the strongest training evidence of mean reversion. All four strategies still await performance evaluation in the teammate’s backtester. The [strategy summary](results/real_2026-11-23/strategy_summary.csv) covers all 32 pair/strategy combinations. Empty performance cells mean unevaluated.
+
+Each equity/ETF pair covers 2,739 matched NYSE sessions. The November 24 run added only the November 23 session for each of the six symbols. The hedge, AR(1), scaler, HMM and volatility rankings were fitted on January 4, 2016 through December 30, 2022 (1,762 closes). The validation period was January 3, 2023 through December 31, 2024 (502 closes). The reserved test period was January 2, 2025 through November 23, 2026 (475 closes). Targets carry forward across the validation/test boundary. The shortlist uses training evidence only.
+
+| Pair and diagnostic chart | Training price correlation | Engle–Granger p | Spread ADF p | AR(1) slope | Half-life in sessions | Training volatility states |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [KO/PEP](results/real_2026-11-23/KO_PEP/diagnostics.png) | 0.9700 | 0.0219 | 0.0051 | 0.9851 | 46.1 | All three separated |
+| [XOM/CVX](results/real_2026-11-23/XOM_CVX/diagnostics.png) | 0.8385 | 0.7676 | 0.5419 | 0.9976 | 286.5 | All three separated |
+| [GLD/IAU](results/real_2026-11-23/GLD_IAU/diagnostics.png) | 0.99996 | 0.7707 | 0.5485 | 0.8785 | 5.4 | High separated, low/medium provisional |
+
+The spread is the first leg’s adjusted price index minus the training-fitted slope times the second leg’s index. The Engle–Granger test accounts for estimating that hedge. A small p-value supports a stable long-run relationship. KO/PEP passes a 5% individual screen, though its p-value exceeds 0.0167 after a simple correction for screening three pairs. XOM/CVX’s mean spread shifted from 34.3 to 12.9 between training halves. GLD/IAU’s fitted half-life describes a 5.4-session decay under the AR model, while its cointegration test gives little support for a stable equilibrium. Those two pairs are lower-priority candidates.
+
+All three HMMs reached the configured tolerance. The low, medium and high states for KO/PEP and XOM/CVX each had at least 27% average filtered training probability and at least 95% probability of persisting one more session. GLD/IAU’s low and medium states had mean trailing volatilities of 0.0727 and 0.0752 spread-index points, well short of the required 25% increase. Only its high state was persistent (98.3%). None of the pairs met the model’s criteria for identifying both favorable and trending states. From training to validation, the average daily probability of high volatility rose from 32% to 63% for KO/PEP and from 28% to 96% for XOM/CVX. This helps explain the small position sizes below. [State occupancy, volatility and persistence](results/real_2026-11-23/hmm_states.csv)
+
+**Performance and exposure controls.** The repository exports targets and prices. Net returns, Sharpe ratios, drawdowns, trades, turnover, realized exposure and the incremental value of AR or HMM remain unknown. Sizing uses the original low/medium/high weights of 1.0/0.5/0.0. To control for smaller positions, multiply each unweighted direction by the constant below. Each constant equals the sum of absolute HMM-sized targets divided by the sum of absolute control directions during validation. Freeze these constants for the test.
+
+| Pair | Z-score control for HMM | AR-confirmed control for AR + HMM |
+| --- | ---: | ---: |
+| KO/PEP | 0.1132 | 0.1251 |
+| XOM/CVX | 0.0247 | 0.00125 |
+| GLD/IAU | 0.7806 | 0.8061 |
+
+These controls match average requested size in validation. Verify realized gross exposure after fills, hedging and lot rounding, particularly for the very small XOM/CVX weights. Test A–D and the controls using the same initial capital, margin, financing, short-borrow, commissions and slippage. Fill after both closes, at the next eligible session’s tradable price. Use native share prices with splits and distributions from the input CSV. Attribute P&L by fill/holding date across the split and leave the final target pending if its next fill lies outside the sample.
+
+**Futures coverage.** GC/GC2, CL/HO, GC/SI, ZW/ZS and HO/HO2 had no real local contract data. Databento lists the underlying exchanges back to 2010. Each estimate-only invocation for January 1, 2016 through November 24, 2026 (exclusive) stopped at the missing account key. The account-specific prices and entitlements are unknown. The importer made zero billable requests. The synthetic gold fixture is excluded. Before obtaining data, quote definitions and session-aligned bars for the intended dates and obtain explicit purchase approval. Databento daily bars use UTC boundaries. Match both legs to exchange sessions before using a futures close or next-session open, and verify contract IDs, delivery months, expiry, multiplier, quote conversion and roll overlaps. [Feed coverage](https://databento.com/docs/datasets/glbx-mdp3) · [Bar timing](https://databento.com/docs/schemas/ohlcv) · [Cost estimates](https://databento.com/docs/api-historical/metadata/metadata-get-cost)
+
+**Before IBKR paper trading**, reconcile the teammate’s positions and cash ledger on split, dividend and partial-fill examples. Verify borrow, sizing limits, margin and both legs’ broker contract IDs. Check permissions and data subscriptions in the paper account, and exercise the handling of rejected or partially filled legs there. IBKR simulates fills using the top of the book, which limits execution comparisons. [IBKR paper trading](https://www.interactivebrokers.com/en/software/paperTrader2.php)
+
+The [coverage record](results/real_2026-11-23/coverage.csv) identifies each verified input by SHA-256. To replay the snapshot, use the pinned model environment and a fresh output directory. If a current input has advanced, use the archived input with the hash in the coverage record. The last command uses a Python with pandas and Matplotlib (3.11.2 for these figures). Plotting is optional for model fitting.
+
+```sh
+snapshot=results/real_2026-11-23
+replay=$(mktemp -d results/replay.XXXXXX)
+cp "$snapshot/coverage.csv" "$replay/"
+for pair in KO_PEP XOM_CVX GLD_IAU; do
+    .venv/bin/python -m scripts.run_pipeline --pair "$pair" --input "data/$pair.csv" \
+        --train-end 2022-12-31 --output-dir "$replay/$pair"
+done
+python3 -m scripts.summarize_research "$replay" --validation-end 2024-12-31
+```
+
 ## Run the example
 
 From the repository root, use Python 3.9–3.12. The following example generates a deterministic **synthetic test fixture**. Its dates are weekdays and its prices, IDs and positions are for integration testing.
@@ -21,21 +64,21 @@ For market data, pass your local file to `--input`, supply its expiry roster in 
 
 ## Real equity and ETF data
 
-With the virtual environment active, install the dependencies and run each pair from the repository root. The downloader uses the NYSE regular-session calendar, including holidays and early closes. It rejects duplicate or missing sessions and requests January 1, 2016 through the latest completed close. Each command validates the complete pair before replacing its local CSV.
+With the virtual environment active, install the dependencies and run each pair from the repository root. The downloader uses the NYSE regular-session calendar, including holidays and early closes. It requests only missing session ranges per symbol from 2016 through the latest completed close. At each boundary it uses observed prices, splits and distributions to align the two adjusted-price vintages. It archives the previous input at `data/archive/<sha256>/<pair>.csv` before publishing a complete update. A fully covered pair makes no history request.
 
 ```sh
 python -m pip install -r requirements.txt
-python -m scripts.download_yahoo --pair XOM_CVX
-python -m scripts.run_pipeline --pair XOM_CVX --input data/XOM_CVX.csv --train-end 2022-12-31
-python -m scripts.download_yahoo --pair KO_PEP
-python -m scripts.run_pipeline --pair KO_PEP --input data/KO_PEP.csv --train-end 2022-12-31
-python -m scripts.download_yahoo --pair GLD_IAU
-python -m scripts.run_pipeline --pair GLD_IAU --input data/GLD_IAU.csv --train-end 2022-12-31
-python -m src.screening results/XOM_CVX results/KO_PEP results/GLD_IAU --output results/pair_comparison.csv
+run_dir=$(mktemp -d results/yahoo.XXXXXX)
+for pair in XOM_CVX KO_PEP GLD_IAU; do
+    python -m scripts.download_yahoo --pair "$pair" &&
+        python -m scripts.run_pipeline --pair "$pair" --input "data/$pair.csv" \
+        --train-end 2022-12-31 --output-dir "$run_dir/$pair"
+done
+python -m src.screening "$run_dir/XOM_CVX" "$run_dir/KO_PEP" "$run_dir/GLD_IAU" --output "$run_dir/pair_comparison.csv"
 python -m pytest -q
 ```
 
-Each `results/<pair>/` directory contains the three backtester exports. The corresponding `data/<pair>.csv` retains dividends, capital gains, split ratios, Yahoo adjusted closes and the inputs used to translate back to historical share units. Archive this file alongside the exports to retain the same vendor vintage.
+Each pair directory in the run contains the three backtester exports. The corresponding `data/<pair>.csv` retains dividends, capital gains, split ratios, Yahoo adjusted closes and the inputs used to translate back to historical share units. Include that file when sharing the exports with the backtester.
 
 **Price and quantity conventions.** The Yahoo download uses `auto_adjust=False` and requests corporate actions. Yahoo OHLC history uses split-adjusted share units. The importer restores prices and distributions to each session’s units using the subsequent split product, `yahoo_split_factor`, and divides volume by that factor. The model uses `research_close = 100 × adj_close / first_adj_close`. Rebasing cancels common retrospective rescaling from later corporate actions. Vendor corrections to individual observations can still change a later download. [yfinance price history API](https://ranaroussi.github.io/yfinance/reference/yfinance.price_history.html)
 
@@ -45,12 +88,10 @@ For these inputs, `spread`, `raw_spread`, forecasts and the fitted coefficient i
 
 ## Optional Databento futures
 
-Install the official SDK only for this workflow. Set `DATABENTO_API_KEY` in your local environment. In zsh, the following prompt accepts a key without echoing it or including it in shell history.
+Install the official SDK only for this workflow. Open the project-root `.env` file and paste your key immediately after `DATABENTO_API_KEY=`. Save the file. Git ignores it, and the importer reads it on each run. An exported shell value takes precedence.
 
 ```sh
 python -m pip install 'databento==0.64.0'
-read -rs 'DATABENTO_API_KEY?Databento API key: '
-export DATABENTO_API_KEY
 ```
 
 The same commands work with `pair` set to any of `GC_GC2`, `CL_HO`, `GC_SI`, `ZW_ZS` or `HO_HO2`. Select dates and a training cutoff appropriate to your research. This example quotes one calendar year.

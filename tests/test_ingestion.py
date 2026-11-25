@@ -1,3 +1,4 @@
+from hashlib import sha256
 from unittest.mock import Mock
 
 import numpy as np
@@ -5,7 +6,7 @@ import pandas as pd
 import pytest
 
 from scripts.download_databento import acquire, prepare
-from scripts.download_yahoo import completed_sessions, normalize_history
+from scripts.download_yahoo import completed_sessions, normalize_history, refresh_pair, update_symbol
 from src.screening import screen_pair
 
 
@@ -33,6 +34,53 @@ def test_completed_sessions_respects_early_close_and_holiday():
     # Thanksgiving Thursday is closed and the Friday session ends at 18:00 UTC.
     assert completed_sessions(pd.Timestamp("2025-11-28T17:59Z"))[-1] == pd.Timestamp("2025-11-26")
     assert completed_sessions(pd.Timestamp("2025-11-28T18:01Z"))[-1] == pd.Timestamp("2025-11-28")
+
+
+def test_incremental_history_bridges_gaps_dividends_and_split_vintages():
+    dates = pd.bdate_range("2024-01-02", periods=6)
+    # The cache predates a 2:1 split and a $1 distribution on the same session.
+    close = np.array([48., 49., 50., 51., 50., 52.])
+    vendor = pd.DataFrame({"Open": close, "High": close + 1, "Low": close - 1,
+                           "Close": close, "Adj Close": close.copy(),
+                           "Volume": 200., "Stock Splits": [0, 0, 0, 0, 2, 0],
+                           "Dividends": [0, 0, 0, 0, 1, 0]}, index=dates)
+    vendor.loc[dates[:4], "Adj Close"] *= 50 / 51
+    original = vendor.iloc[:4].copy()
+    original[["Open", "High", "Low", "Close"]] *= 2
+    original["Adj Close"] = original.Close
+    original["Volume"] /= 2
+    cache = normalize_history(original, "A", dates[:4]).set_index("date").drop(dates[1])
+    fetch = Mock(side_effect=lambda start, end, **kw: vendor.loc[
+        (vendor.index >= pd.Timestamp(start)) & (vendor.index < pd.Timestamp(end))])
+    updated = update_symbol(cache, "A", dates, fetch)
+    assert [(c.kwargs["start"], c.kwargs["end"]) for c in fetch.call_args_list] == [
+        ("2024-01-03", "2024-01-04"), ("2024-01-08", "2024-01-10")]
+    expected = normalize_history(vendor, "A", dates).set_index("date")
+    pd.testing.assert_frame_equal(updated, expected, check_names=False, check_freq=False)
+    pd.testing.assert_frame_equal(update_symbol(updated, "A", dates, fetch), updated)
+    assert fetch.call_count == 2
+
+
+def test_pair_refresh_preserves_vintage_on_failure_and_archives_on_success(tmp_path, monkeypatch):
+    dates = pd.bdate_range("2024-01-02", periods=2)
+    raw = pd.DataFrame({"Open": 10., "High": 11., "Low": 9., "Close": 10., "Adj Close": 10.,
+                        "Volume": 50., "Stock Splits": 0., "Dividends": 0.}, index=dates)
+    path = tmp_path / "KO_PEP.csv"
+    fetch = Mock(side_effect=[raw.iloc[:1], raw.iloc[:1], raw.iloc[1:], OSError("vendor unavailable"),
+                              raw.iloc[1:], raw.iloc[1:]])
+    monkeypatch.setattr("scripts.download_yahoo.yf.Ticker", lambda _: Mock(history=fetch))
+    monkeypatch.setattr("scripts.download_yahoo.yf.set_tz_cache_location", lambda _: None)
+    refresh_pair(path, dates[:1])
+    previous = path.read_bytes()
+    with pytest.raises(OSError, match="unavailable"):
+        refresh_pair(path, dates)
+    assert path.read_bytes() == previous
+    refresh_pair(path, dates)
+    archive = tmp_path / "archive" / sha256(previous).hexdigest() / path.name
+    assert archive.read_bytes() == previous
+    assert len(pd.read_csv(path)) == 4
+    refresh_pair(path, dates)
+    assert fetch.call_count == 6
 
 
 def test_futures_estimate_and_consent_precede_all_paid_requests(tmp_path):

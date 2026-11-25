@@ -46,6 +46,7 @@ def _characterize(probs, features, spread, mean, settings, converged):
         continuation = products[products != 0].gt(0)
         states.append({
             "state": state, "confident_days": int(confident.sum()), "outcome_days": int(valid.sum()),
+            "filtered_occupancy": float(probs[:, state].mean()),
             "mean_trailing_volatility": float(features.volatility[confident].mean()) if confident.any() else None,
             "inward_rate": float(inward.mean()) if len(inward) else None,
             "continuation_days": len(continuation),

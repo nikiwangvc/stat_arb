@@ -1,0 +1,14 @@
+{
+  "request": {
+    "dataset": "GLBX.MDP3",
+    "symbols": "ZSF2,ZSH2,ZSK2,ZSN2,ZSQ2,ZSU2,ZSX2,ZSF3,ZSH3,ZSK3,ZSN3,ZSQ3,ZSU3,ZSX3,ZSF4,ZSH4,ZSK4,ZSN4,ZSQ4,ZSU4,ZSX4,ZSF5,ZSH5,ZSK5,ZSN5,ZSQ5,ZSU5,ZSX5,ZSF6,ZSH6,ZSK6,ZSN6,ZSQ6,ZSU6,ZSX6,ZSF7,ZSH7,ZSK7,ZSN7,ZSQ7,ZSU7,ZSX7",
+    "stype_in": "raw_symbol",
+    "start": "2023-01-01T00:00:00Z",
+    "end": "2026-04-11T00:00:00Z",
+    "schema": "definition"
+  },
+  "path": "data/future/raw/databento_commodities/ZS/chunks_v2/definition_2023-01-01_2026-04-11.csv.gz",
+  "record_count": 19387,
+  "quoted_cost_usd": 0.015961106867,
+  "sha256_compressed": "64904ae1a100c5330e4a1b3f80acf4df38725e1991d6e1c2b483aae0c8e26264"
+}

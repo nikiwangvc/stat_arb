@@ -1,0 +1,9 @@
+pair,data_status,source,input_sha256,limitation
+KO_PEP,real,Yahoo Finance via yfinance,e1c2300a45c0d19423ae24c77e5eb0bfc1f1e4b6b882a9e71a2d60744713f315,Cointegration passes a nominal 5% screen and misses a three-pair Bonferroni cutoff.
+XOM_CVX,real,Yahoo Finance via yfinance,b5b813d953e36011567f1155ace73e704435fba1884a9e0c7b16701354da0fa3,Weak training cointegration evidence and a large change in the mean spread between training halves.
+GLD_IAU,real,Yahoo Finance via yfinance,7eefb9c49e3781453c9db9c6e2b0519ef926f27c3a8f2b9a469e3251a9c0818a,Weak training cointegration evidence. Low and medium volatility miss the required 1.25 ratio.
+GC_GC2,unavailable,Databento GLBX.MDP3,,No local real contracts or account key for an estimate.
+CL_HO,unavailable,Databento GLBX.MDP3,,No local real contracts or account key for an estimate.
+GC_SI,unavailable,Databento GLBX.MDP3,,No local real contracts or account key for an estimate.
+ZW_ZS,unavailable,Databento GLBX.MDP3,,No local real contracts or account key for an estimate.
+HO_HO2,unavailable,Databento GLBX.MDP3,,No local real contracts or account key for an estimate.

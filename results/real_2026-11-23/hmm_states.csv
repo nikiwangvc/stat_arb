@@ -1,0 +1,10 @@
+pair,state_id,rank,occupancy,confident_days,validation_occupancy,mean_trailing_volatility,stay_probability,separation,separation_reason
+KO_PEP,0,low,0.33191977752466384,560,0.02900418580043687,0.4795333230081058,0.969171116277125,separated,Both adjacent training contrasts pass the interval and ratio checks
+KO_PEP,1,medium,0.3486322132196704,570,0.33963226672705654,0.8067067256296425,0.9547661678308343,separated,Both adjacent training contrasts pass the interval and ratio checks
+KO_PEP,2,high,0.31944800925566574,537,0.6313635474725066,1.5835881671226546,0.9772341931653035,separated,Both adjacent training contrasts pass the interval and ratio checks
+XOM_CVX,0,low,0.2763260539501532,461,8.118970100769905e-07,0.5291355405308281,0.9580273528838789,separated,Both adjacent training contrasts pass the interval and ratio checks
+XOM_CVX,1,medium,0.44046438200283367,739,0.04252804836821294,0.8376731133253946,0.9607152740426527,separated,Both adjacent training contrasts pass the interval and ratio checks
+XOM_CVX,2,high,0.2832095640470132,479,0.9574711397347769,1.534507264831728,0.9746611142867004,separated,Both adjacent training contrasts pass the interval and ratio checks
+GLD_IAU,0,medium,0.26713925557245227,341,0.4139331182048117,0.0751587602201638,0.12382107798213113,provisional,low/medium fails the configured volatility ratio
+GLD_IAU,1,low,0.35878745315607186,516,0.5689126471926919,0.0727114378326496,0.3463495185173176,provisional,low/medium fails the configured volatility ratio
+GLD_IAU,2,high,0.37407329127147576,637,0.01715423460249637,0.13141022144406217,0.9834797165247587,provisional,low/medium fails the configured volatility ratio

@@ -1,0 +1,22 @@
+{
+  "request": {
+    "dataset": "GLBX.MDP3",
+    "symbols": [
+      "CL.FUT",
+      "HO.FUT"
+    ],
+    "schema": "definition",
+    "stype_in": "parent",
+    "start": "2026-04-11",
+    "end": "2026-11-24"
+  },
+  "estimate_usd": "1.163493640721",
+  "job_id": "GLBX-20261125-JXSRU3MHCS",
+  "ts_received": "2026-11-25T01:02:58.876024000Z",
+  "state": "done",
+  "record_count_vendor": null,
+  "cost_usd_vendor": null,
+  "size_bytes": 24817593,
+  "sha256": "8f33e12a16e743d59ab1c2b1c03c1203325823a33e7ce668ce2443bafb15fa6d",
+  "vendor_file": "glbx-mdp3-20260411-20261123.definition.dbn.zst"
+}
