@@ -1,0 +1,4 @@
+question,pair_years_compared,pair_years_excluded_no_trades,wins,win_share,mean_sharpe_difference,median_sharpe_difference,t_test_p_one_sided,sign_test_p_one_sided,useful_by_preregistered_rule
+AR(1) confirmation: B vs A,48,0,24,0.5,0.12847826826241568,0.01948993917469774,0.0312988395305684,0.5572832513567432,False
+HMM sizing: C vs exposure-matched control,39,9,13,0.3333333333333333,-0.18118370133272535,-0.09375872740580349,0.9223932870364769,0.9881486487647635,False
+AR + HMM: D vs exposure-matched control,37,11,15,0.40540540540540543,-0.016538647814807215,-0.07007372152003544,0.553109433607825,0.9061292205005884,False

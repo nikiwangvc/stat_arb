@@ -1,0 +1,264 @@
+{
+  "pair": "GLD_IAU",
+  "input_file": "GLD_IAU.csv",
+  "input_sha256": "67410d5eebcedde39d48847f6d769009071239bf0291a589aac7ddbdfb7f8733",
+  "config_sha256": "b4d3be06b24c967f91ddc363eac9bd7b105e2926d067bb110dbd80b6e863b40c",
+  "pair_config": {
+    "leg_a": "GLD",
+    "leg_b": "IAU",
+    "method": "ols"
+  },
+  "legs": {
+    "GLD": {
+      "kind": "etf",
+      "symbol": "GLD",
+      "quote_unit": "USD/share",
+      "model_unit": "USD/share",
+      "price_factor": 1,
+      "multiplier": 1
+    },
+    "IAU": {
+      "kind": "etf",
+      "symbol": "IAU",
+      "quote_unit": "USD/share",
+      "model_unit": "USD/share",
+      "price_factor": 1,
+      "multiplier": 1
+    }
+  },
+  "settings": {
+    "z_window": 20,
+    "volatility_window": 20,
+    "entry_z": 2.0,
+    "exit_z": 0.25,
+    "favorable_probability": 0.7,
+    "hmm_risk_weights": {
+      "low": 1.0,
+      "medium": 0.5,
+      "high": 0.0
+    },
+    "seed": 42,
+    "hmm_iterations": 200,
+    "hmm_tolerance": 0.001,
+    "state_confidence": 0.7,
+    "min_state_days": 25,
+    "min_hit_rate": 0.6,
+    "volatility_ratio": 1.25
+  },
+  "python": "3.12.16",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "hmmlearn": "0.3.3",
+    "statsmodels": "0.14.4",
+    "PyYAML": "6.0.2"
+  },
+  "train_end_inclusive": "2025-12-31",
+  "training_first": "2021-01-04",
+  "training_last": "2025-12-31",
+  "training_closes": 1255,
+  "evaluation_first": "2026-01-02",
+  "evaluation_last": "2026-11-23",
+  "evaluation_closes": 225,
+  "spread": {
+    "method": "ols",
+    "ols_intercept": 1.5587146186271355,
+    "training_engle_granger_pvalue": 0.19641015826673347,
+    "hedge_ratio": 0.9807396041153463,
+    "training_adf": {
+      "statistic": -2.714217193204745,
+      "pvalue": 0.07161021946569528,
+      "lags": 8,
+      "nobs": 1246
+    }
+  },
+  "ar": {
+    "intercept": 0.15868196435762658,
+    "phi": 0.8980736095758541,
+    "nobs": 1254,
+    "residual_sd": 0.07812797958536791,
+    "aic": -2829.2149973866717,
+    "bic": -2813.812716223093,
+    "stationary": true,
+    "long_run_mean": 1.556829038066628
+  },
+  "hmm": {
+    "training_observations": 1235,
+    "features": [
+      "change",
+      "volatility"
+    ],
+    "scaler_mean": [
+      -0.00023403393455535327,
+      0.07370329474983495
+    ],
+    "scaler_scale": [
+      0.07943383425278036,
+      0.034878166643667045
+    ],
+    "iterations": 27,
+    "converged_to_tolerance": true,
+    "hit_iteration_limit": false,
+    "last_gain": 0.0008626157941762358,
+    "log_likelihood_history": [
+      -4443.332174665896,
+      -2784.937586109405,
+      -2538.138705193541,
+      -2504.6147390204214,
+      -2416.3917479926217,
+      -2243.3226810137303,
+      -2191.7979239420356,
+      -2165.631528458491,
+      -2147.8899699091744,
+      -2136.859256306181,
+      -2132.758751890915,
+      -2130.5395780892263,
+      -2129.287077587878,
+      -2128.680708954513,
+      -2128.387445178742,
+      -2128.227877052287,
+      -2128.1316875833418,
+      -2128.070297811594,
+      -2128.0302703966618,
+      -2128.0041926231947,
+      -2127.987414963576,
+      -2127.976805901824,
+      -2127.970215812179,
+      -2127.9661870783807,
+      -2127.963756100823,
+      -2127.9623034058136,
+      -2127.9614407900194
+    ],
+    "startprob": [
+      1.0,
+      0.0,
+      6.942527554130226e-242
+    ],
+    "transmat": [
+      [
+        0.9723144210200764,
+        0.0022927843848264485,
+        0.025392794595097197
+      ],
+      [
+        0.05042436345481218,
+        0.9490763854218756,
+        0.0004992511233122735
+      ],
+      [
+        0.01441671362499627,
+        1.2927453036050352e-05,
+        0.9855703589219676
+      ]
+    ],
+    "means": [
+      [
+        0.015418899784770405,
+        0.5456504709502208
+      ],
+      [
+        -0.26628306789528106,
+        5.99941324490914
+      ],
+      [
+        -0.0019145337355556662,
+        -0.466504093617921
+      ]
+    ],
+    "diagonal_variances": [
+      [
+        1.3934999711748324,
+        0.3708672692739063
+      ],
+      [
+        10.905618717372084,
+        0.05708628008903292
+      ],
+      [
+        0.5173969048677995,
+        0.06532320113884764
+      ]
+    ],
+    "last_training_posterior": [
+      0.9665022760346627,
+      3.3435662925247273e-134,
+      0.03349772396533739
+    ],
+    "state_diagnostics": [
+      {
+        "state": 0,
+        "confident_days": 433,
+        "outcome_days": 432,
+        "filtered_occupancy": 0.36482829377583087,
+        "mean_trailing_volatility": 0.09320241912205528,
+        "inward_rate": 0.4722222222222222,
+        "continuation_days": 432,
+        "continuation_rate": 0.30092592592592593
+      },
+      {
+        "state": 1,
+        "confident_days": 20,
+        "outcome_days": 20,
+        "filtered_occupancy": 0.016194331983805668,
+        "mean_trailing_volatility": 0.28295182966999916,
+        "inward_rate": 0.5,
+        "continuation_days": 20,
+        "continuation_rate": 0.4
+      },
+      {
+        "state": 2,
+        "confident_days": 744,
+        "outcome_days": 743,
+        "filtered_occupancy": 0.6189773742403635,
+        "mean_trailing_volatility": 0.05684324162246322,
+        "inward_rate": 0.46837146702557203,
+        "continuation_days": 742,
+        "continuation_rate": 0.33827493261455527
+      }
+    ],
+    "labels": {},
+    "classification": "Too few confident training outcomes in at least one state",
+    "risk_sizing": {
+      "state_by_rank": {},
+      "weights": {
+        "low": 1.0,
+        "medium": 0.5,
+        "high": 0.0
+      },
+      "status": "unavailable",
+      "metric": "mean_trailing_volatility on confident training days",
+      "interval_method": "Bartlett HAC, 95% family coverage using three Bonferroni contrasts",
+      "comparisons": {},
+      "reason": "At least one state has too few confident training days"
+    }
+  },
+  "model_price_column": "research_close",
+  "target_sizing": {
+    "hmm_risk_multiplier": "Sum of filtered state probabilities through this close times their frozen rank weights",
+    "provisional_order": "Use the empirical rank when separation is weak. An unavailable rank gives NaN size.",
+    "target_weight_hmm": "signal_baseline times hmm_risk_multiplier",
+    "target_weight_combined": "signal_ar times hmm_risk_multiplier",
+    "zero_exposure": "Missing size targets zero. Opening from zero requires a qualifying strategy entry.",
+    "execution": "Apply signed weights to both hedged legs at the next tradable session"
+  },
+  "screening": {
+    "method": "ols",
+    "sessions": 1255,
+    "level_correlation": 0.9999954386129165,
+    "hedge_ratio_model": 0.9807396041153463,
+    "engle_granger_p": 0.19641015826673347,
+    "spread_adf_p": 0.07161021946569528,
+    "ar_phi": 0.8980736095758541,
+    "half_life_sessions": 6.447686211312316,
+    "first_half_mean": 1.6463794907745362,
+    "second_half_mean": 1.4711893402252205,
+    "first_half_sd": 0.17813500363167997,
+    "second_half_sd": 0.13079045053630325
+  },
+  "output_sha256": {
+    "signals.csv": "a7282eb5cf43c6f57ce4ee1927c8609e86855aa7f3dd49ea1da86387012ed22f",
+    "leg_prices.csv": "7b0515d856ea9f0dc8ffccea0a708a839e7ee92cdc1493e9b8d343eb7bfadc7d"
+  }
+}

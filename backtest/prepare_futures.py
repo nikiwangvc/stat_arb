@@ -9,8 +9,7 @@ Training ends 2022-12-31, the same split as the equity pairs.
 
     python3 -m backtest.prepare_futures
 
-翻译：用仓库里已有的 Databento 数据（不再花钱）拼接每个品种的三段数据，然后原封不动地调用仓库自己的
-prepare 和 run_pipeline 函数，生成 5 个期货配对的价格和信号。训练截止 2022-12-31，与股票配对相同。
+prepare
 """
 from __future__ import annotations
 
@@ -38,7 +37,7 @@ CHUNKS = {
     "ZS": [BATCH / "ZS_ZW_2016-01-01_2023-01-01", "data/databento_commodities/ZS/chunks_v2", BATCH / "ZS_ZW_2026-04-11_2026-11-24"],
 }
 # Liquid listed months only. Thin serial months often have no trade on a given day, which the
-# repository's strict alignment (correctly) rejects. 只用流动性好的月份合约，冷门月份经常当天没有成交。
+# repository's strict alignment (correctly) rejects.
 ACTIVE_MONTHS = {"GC": "GJMQVZ", "SI": "HKNUZ", "CL": "FGHJKMNQUVXZ", "HO": "FGHJKMNQUVXZ",
                  "ZW": "HKNUZ", "ZS": "FHKNQUX"}
 TRAIN_END = "2022-12-31"
@@ -88,13 +87,10 @@ def _read_chunk(path: Path, root: str):
 def _split_reused_ids(defs, bars, root):
     """The exchange recycles numeric instrument IDs over ten years (e.g. one ID was CLZ6 in 2016 and
     another contract later). Give each (ID, symbol) its own ID and send each bar to the contract that
-    was live on that date. Untouched IDs keep their original number.
-    交易所十年间会重复使用同一个数字 ID（不同年份对应不同合约）。给每个 (ID, 合约代码) 分配独立 ID，
-    每根日线按日期分给当时有效的那个合约。没有重复的 ID 保持不变。"""
+    was live on that date. Untouched IDs keep their original number."""
     defs = defs.copy()
     # Case 1: same ID and same expiry month, only the symbol text changed (CLN29 -> CLN9 once the contract
     # is less than ten years out). It is ONE contract: keep the latest symbol.
-    # 情况 1：同一个 ID、同一个到期月份，只是代码写法变了（CLN29 -> CLN9），是同一个合约，统一用最新写法。
     defs["_m"] = defs.expiration.dt.strftime("%Y-%m")
     for (i, m), g in defs.groupby(["instrument_id", "_m"]):
         if g.raw_symbol.nunique() > 1:
@@ -103,7 +99,6 @@ def _split_reused_ids(defs, bars, root):
     defs["raw_symbol"] = defs.groupby(["instrument_id", "_m"]).raw_symbol.transform("last")
     defs = defs.drop(columns="_m")
     # Case 2: same ID, different contracts (different expiry months) -> split below.
-    # 情况 2：同一个 ID 对应不同到期月份的合约 -> 下面拆开。
     n_sym = defs.groupby("instrument_id").raw_symbol.nunique()
     reused = n_sym[n_sym > 1].index
     if not len(reused):
@@ -140,7 +135,6 @@ def load_root(root: str):
     defs, bars = _split_reused_ids(defs, bars, root)
     # Some definitions restate the expiry time or date of the SAME contract (e.g. GCX1 18:30 -> 17:30 UTC).
     # Use the latest statement, which is what the exchange finally applied, and report it.
-    # 同一个合约的到期时间/日期被交易所更新过（如 GCX1 改了一小时），统一用最新的一次，并打印出来。
     days = defs.groupby("instrument_id").expiration.agg(lambda s: s.dt.date.nunique())
     for i in days[days > 1].index:
         d = defs[defs.instrument_id == i]
@@ -151,11 +145,9 @@ def load_root(root: str):
     key = pd.DataFrame({"t": bars.index, "i": bars.instrument_id.values})
     bars = bars[~key.duplicated().values]
     # UTC Saturday/Sunday bars hold only the first hour of the Sunday-evening session; drop them.
-    # 周六/周日的 UTC 日线只包含周日晚上开盘的一小段，去掉。
     bars = bars[bars.index.dayofweek < 5]
     # A bar dated before its contract's first definition could not have been known at the time
     # (usually the listing day of a far-dated contract). Drop it, as the repository's check requires.
-    # 合约定义出现之前的日线（通常是远月合约上市当天），当时无法得知，按仓库的检查要求去掉。
     first_seen = pd.Series(defs.index, index=defs.index).groupby(defs.instrument_id.values).min()
     fs = bars.instrument_id.map(first_seen)
     early = (fs >= bars.index + pd.Timedelta(days=1)).values

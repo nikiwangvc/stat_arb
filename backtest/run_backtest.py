@@ -15,10 +15,6 @@ Execution rules (fixed before looking at results)
   * Costs: commission $0.005/share (min $1 per order), slippage 2 bp of traded notional,
     short borrow 0.5%/year on short notional. No interest on cash. Fixed capital, no compounding.
   * The final target is left pending if its fill would fall after the last session.
-
-翻译：读取信号文件和价格文件做带成本的回测，不修改原流水线代码。收盘出信号，下一交易日开盘成交；
-用原始价格，拆股调整股数，分红按除息日计入；一个"满仓单位"= 总名义金额等于资本；
-成本：每股 0.005 美元（每单最低 1 美元）、2 个基点滑点、空头借券年费 0.5%；不计现金利息，不复利。
 """
 from __future__ import annotations
 

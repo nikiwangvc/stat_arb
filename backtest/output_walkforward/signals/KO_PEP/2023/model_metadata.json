@@ -1,0 +1,373 @@
+{
+  "pair": "KO_PEP",
+  "input_file": "KO_PEP.csv",
+  "input_sha256": "f9e390a05f239755192facbf9480b9dbaa1d8f4d6f1568a0aa95ccbfd680ea47",
+  "config_sha256": "b4d3be06b24c967f91ddc363eac9bd7b105e2926d067bb110dbd80b6e863b40c",
+  "pair_config": {
+    "leg_a": "KO",
+    "leg_b": "PEP",
+    "method": "ols"
+  },
+  "legs": {
+    "KO": {
+      "kind": "equity",
+      "symbol": "KO",
+      "quote_unit": "USD/share",
+      "model_unit": "USD/share",
+      "price_factor": 1,
+      "multiplier": 1
+    },
+    "PEP": {
+      "kind": "equity",
+      "symbol": "PEP",
+      "quote_unit": "USD/share",
+      "model_unit": "USD/share",
+      "price_factor": 1,
+      "multiplier": 1
+    }
+  },
+  "settings": {
+    "z_window": 20,
+    "volatility_window": 20,
+    "entry_z": 2.0,
+    "exit_z": 0.25,
+    "favorable_probability": 0.7,
+    "hmm_risk_weights": {
+      "low": 1.0,
+      "medium": 0.5,
+      "high": 0.0
+    },
+    "seed": 42,
+    "hmm_iterations": 200,
+    "hmm_tolerance": 0.001,
+    "state_confidence": 0.7,
+    "min_state_days": 25,
+    "min_hit_rate": 0.6,
+    "volatility_ratio": 1.25
+  },
+  "python": "3.12.16",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "hmmlearn": "0.3.3",
+    "statsmodels": "0.14.4",
+    "PyYAML": "6.0.2"
+  },
+  "train_end_inclusive": "2022-12-31",
+  "training_first": "2018-01-02",
+  "training_last": "2022-12-30",
+  "training_closes": 1259,
+  "evaluation_first": "2023-01-03",
+  "evaluation_last": "2023-12-29",
+  "evaluation_closes": 250,
+  "spread": {
+    "method": "ols",
+    "ols_intercept": 33.28993208649054,
+    "training_engle_granger_pvalue": 0.06375831410431224,
+    "hedge_ratio": 0.6807040227811315,
+    "training_adf": {
+      "statistic": -3.237181983798878,
+      "pvalue": 0.017930829231076136,
+      "lags": 13,
+      "nobs": 1245
+    }
+  },
+  "ar": {
+    "intercept": 0.5536898184702451,
+    "phi": 0.9835278516542336,
+    "nobs": 1258,
+    "residual_sd": 1.2231382132371746,
+    "aic": 4082.821722236556,
+    "bic": 4098.233557548338,
+    "stationary": true,
+    "long_run_mean": 33.613697912850135
+  },
+  "hmm": {
+    "training_observations": 1239,
+    "features": [
+      "change",
+      "volatility"
+    ],
+    "scaler_mean": [
+      0.002719507186726696,
+      1.107426946196227
+    ],
+    "scaler_scale": [
+      1.2355889013580756,
+      0.5515096551830695
+    ],
+    "iterations": 114,
+    "converged_to_tolerance": true,
+    "hit_iteration_limit": false,
+    "last_gain": 0.0006332940170068468,
+    "log_likelihood_history": [
+      -3959.894679479295,
+      -2924.6453769211607,
+      -2687.890792187347,
+      -2621.0421811096403,
+      -2575.1256088740033,
+      -2552.483207387418,
+      -2542.0228590666566,
+      -2537.443629760282,
+      -2535.4542667697406,
+      -2534.3622110868855,
+      -2532.7676444150247,
+      -2529.4538237910983,
+      -2526.119928810622,
+      -2525.0043114458867,
+      -2524.7921615869686,
+      -2524.7249534336456,
+      -2524.6749645229834,
+      -2524.6248368929278,
+      -2524.571732640642,
+      -2524.5147892791283,
+      -2524.453406546957,
+      -2524.3869674268,
+      -2524.3147723444335,
+      -2524.2360108830912,
+      -2524.149742513034,
+      -2524.0548821738957,
+      -2523.950191973478,
+      -2523.8342822147406,
+      -2523.705625938124,
+      -2523.562591406107,
+      -2523.403496106166,
+      -2523.226683383197,
+      -2523.030618361171,
+      -2522.8139935766253,
+      -2522.5758279408483,
+      -2522.3155376445843,
+      -2522.0329574658995,
+      -2521.7282979719716,
+      -2521.402038286089,
+      -2521.05477212265,
+      -2520.6870412754,
+      -2520.2992010947696,
+      -2519.8913653882682,
+      -2519.463474923927,
+      -2519.0155237194613,
+      -2518.547952703467,
+      -2518.0621661602268,
+      -2517.561035307329,
+      -2517.0491575128644,
+      -2516.532629544247,
+      -2516.0182598580577,
+      -2515.5124441891635,
+      -2515.020140511331,
+      -2514.5443114965983,
+      -2514.0859196035435,
+      -2513.644304086577,
+      -2513.217691796686,
+      -2512.803660081577,
+      -2512.399473447673,
+      -2512.002288643985,
+      -2511.60925434132,
+      -2511.2175360881233,
+      -2510.824290241883,
+      -2510.4266010050524,
+      -2510.0213857760573,
+      -2509.605265919268,
+      -2509.1743913924065,
+      -2508.7241958036116,
+      -2508.2490384301454,
+      -2507.7416506664913,
+      -2507.1922200815893,
+      -2506.586748312777,
+      -2505.90383488794,
+      -2505.1078786608136,
+      -2504.1346243106964,
+      -2502.8666951348705,
+      -2501.1231456098058,
+      -2498.6905219139744,
+      -2495.174314879136,
+      -2489.3962919843557,
+      -2477.991373488743,
+      -2450.606125164507,
+      -2378.270493846741,
+      -2245.3409498029832,
+      -2167.7335251727727,
+      -2155.8140425657393,
+      -2152.319033724527,
+      -2150.6012246508494,
+      -2149.283425996272,
+      -2147.9670812065187,
+      -2146.4907762190915,
+      -2144.7971353355524,
+      -2143.3007708278747,
+      -2142.388036562353,
+      -2141.9194490789273,
+      -2141.665529369361,
+      -2141.5059867396412,
+      -2141.389530429968,
+      -2141.293909578763,
+      -2141.2092339870337,
+      -2141.131776257709,
+      -2141.061393628736,
+      -2140.999796044617,
+      -2140.948856587694,
+      -2140.9093220435598,
+      -2140.880448862,
+      -2140.8604518789152,
+      -2140.8471991729853,
+      -2140.838725061727,
+      -2140.8334618602025,
+      -2140.8302704740527,
+      -2140.828374589726,
+      -2140.8272689282453,
+      -2140.8266356342283
+    ],
+    "startprob": [
+      1.0,
+      9.104418877153665e-121,
+      0.0
+    ],
+    "transmat": [
+      [
+        0.962793389801516,
+        0.03250092473374931,
+        0.004705685464734738
+      ],
+      [
+        0.03351595106431592,
+        0.9455900629415752,
+        0.020893985994108844
+      ],
+      [
+        2.990639700812206e-05,
+        0.03349482675304502,
+        0.9664752668499469
+      ]
+    ],
+    "means": [
+      [
+        -0.033046822183436304,
+        -0.8416687875013282
+      ],
+      [
+        0.059658580924053524,
+        -0.1786351395616304
+      ],
+      [
+        -0.037013828700548104,
+        1.3025254019868142
+      ]
+    ],
+    "diagonal_variances": [
+      [
+        0.28433490781495296,
+        0.041910583566286845
+      ],
+      [
+        0.7040237577590192,
+        0.06917272930576909
+      ],
+      [
+        2.290666082799389,
+        0.8084080926202105
+      ]
+    ],
+    "last_training_posterior": [
+      0.002541838196330359,
+      0.996609033581322,
+      0.0008491282223476171
+    ],
+    "state_diagnostics": [
+      {
+        "state": 0,
+        "confident_days": 401,
+        "outcome_days": 401,
+        "filtered_occupancy": 0.3414686712737298,
+        "mean_trailing_volatility": 0.6289638930272377,
+        "inward_rate": 0.4164588528678304,
+        "continuation_days": 401,
+        "continuation_rate": 0.5062344139650873
+      },
+      {
+        "state": 1,
+        "confident_days": 431,
+        "outcome_days": 430,
+        "filtered_occupancy": 0.37045011190515537,
+        "mean_trailing_volatility": 1.0016448756044662,
+        "inward_rate": 0.43488372093023253,
+        "continuation_days": 430,
+        "continuation_rate": 0.5232558139534884
+      },
+      {
+        "state": 2,
+        "confident_days": 348,
+        "outcome_days": 348,
+        "filtered_occupancy": 0.28808121682111487,
+        "mean_trailing_volatility": 1.8214036117947479,
+        "inward_rate": 0.47701149425287354,
+        "continuation_days": 348,
+        "continuation_rate": 0.5057471264367817
+      }
+    ],
+    "labels": {
+      "unstable": 2
+    },
+    "classification": "Training outcomes do not distinguish favorable and trending states",
+    "risk_sizing": {
+      "state_by_rank": {
+        "low": 0,
+        "medium": 1,
+        "high": 2
+      },
+      "weights": {
+        "low": 1.0,
+        "medium": 0.5,
+        "high": 0.0
+      },
+      "status": "separated",
+      "metric": "mean_trailing_volatility on confident training days",
+      "interval_method": "Bartlett HAC, 95% family coverage using three Bonferroni contrasts",
+      "comparisons": {
+        "low/medium": {
+          "difference_ci": [
+            0.3147041471699746,
+            0.4306578179844824
+          ],
+          "passes_volatility_ratio": true
+        },
+        "medium/high": {
+          "difference_ci": [
+            0.5801345143249821,
+            1.0593829580555811
+          ],
+          "passes_volatility_ratio": true
+        }
+      },
+      "hac_lags": 19,
+      "reason": "Both adjacent training contrasts pass the interval and ratio checks"
+    }
+  },
+  "model_price_column": "research_close",
+  "target_sizing": {
+    "hmm_risk_multiplier": "Sum of filtered state probabilities through this close times their frozen rank weights",
+    "provisional_order": "Use the empirical rank when separation is weak. An unavailable rank gives NaN size.",
+    "target_weight_hmm": "signal_baseline times hmm_risk_multiplier",
+    "target_weight_combined": "signal_ar times hmm_risk_multiplier",
+    "zero_exposure": "Missing size targets zero. Opening from zero requires a qualifying strategy entry.",
+    "execution": "Apply signed weights to both hedged legs at the next tradable session"
+  },
+  "screening": {
+    "method": "ols",
+    "sessions": 1259,
+    "level_correlation": 0.9551748031390411,
+    "hedge_ratio_model": 0.6807040227811315,
+    "engle_granger_p": 0.06375831410431224,
+    "spread_adf_p": 0.017930829231076136,
+    "ar_phi": 0.9835278516542336,
+    "half_life_sessions": 41.732417129944906,
+    "first_half_mean": 34.442931532869956,
+    "second_half_mean": 32.138762797962436,
+    "first_half_sd": 6.658622240087732,
+    "second_half_sd": 6.751196066681294
+  },
+  "output_sha256": {
+    "signals.csv": "2687d3025d916146f8255f52f18c17f868bc43997b472748536ab87caf9a8e72",
+    "leg_prices.csv": "3d79acf1ae595aed320c0cc1e428e0c300c912f8d8d0187404ddbdac34b9c8e2"
+  }
+}

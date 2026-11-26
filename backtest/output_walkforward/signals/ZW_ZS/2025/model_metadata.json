@@ -1,0 +1,455 @@
+{
+  "pair": "ZW_ZS",
+  "input_file": "prices.csv",
+  "input_sha256": "393c5dbff45d7f056f5eeb7c2c25cd20b1e931be2c7d32cece12c87b3b6b0335",
+  "config_sha256": "ddf4f63f15d4b65405f4d8763f105f41efe77bea4888e27b3195f33de578d429",
+  "pair_config": {
+    "leg_a": "ZW",
+    "leg_b": "ZS",
+    "method": "ols"
+  },
+  "legs": {
+    "ZW": {
+      "expiries": [
+        "2016-03-14",
+        "2016-05-13",
+        "2016-07-14",
+        "2016-09-14",
+        "2016-12-14",
+        "2017-03-14",
+        "2017-05-12",
+        "2017-07-14",
+        "2017-09-14",
+        "2017-12-14",
+        "2018-03-14",
+        "2018-05-14",
+        "2018-07-13",
+        "2018-09-14",
+        "2018-12-14",
+        "2019-03-14",
+        "2019-05-14",
+        "2019-07-12",
+        "2019-09-13",
+        "2019-12-13",
+        "2020-03-13",
+        "2020-05-14",
+        "2020-07-14",
+        "2020-09-14",
+        "2020-12-14",
+        "2021-03-12",
+        "2021-05-14",
+        "2021-07-14",
+        "2021-09-14",
+        "2021-12-14",
+        "2022-03-14",
+        "2022-05-13",
+        "2022-07-14",
+        "2022-09-14",
+        "2022-12-14",
+        "2023-03-14",
+        "2023-05-12",
+        "2023-07-14",
+        "2023-09-14",
+        "2023-12-14",
+        "2024-03-14",
+        "2024-05-14",
+        "2024-07-12",
+        "2024-09-13",
+        "2024-12-13",
+        "2025-03-14",
+        "2025-05-14",
+        "2025-07-14",
+        "2025-09-12",
+        "2025-12-12",
+        "2026-03-13",
+        "2026-05-14",
+        "2026-07-14",
+        "2026-09-14",
+        "2026-12-14",
+        "2027-03-12",
+        "2027-05-14",
+        "2027-07-14",
+        "2027-09-14",
+        "2027-12-14",
+        "2028-03-14",
+        "2028-05-12",
+        "2028-07-14",
+        "2028-09-14",
+        "2028-12-14",
+        "2029-03-14",
+        "2029-05-14",
+        "2029-07-13"
+      ],
+      "kind": "future",
+      "model_unit": "USD/bu",
+      "multiplier": 50,
+      "price_factor": 0.01,
+      "quote_unit": "UScent/bu",
+      "rank": 1,
+      "roll_days": 25,
+      "symbol": "ZW"
+    },
+    "ZS": {
+      "expiries": [
+        "2016-01-14",
+        "2016-03-14",
+        "2016-05-13",
+        "2016-07-14",
+        "2016-08-12",
+        "2016-09-14",
+        "2016-11-14",
+        "2017-01-13",
+        "2017-03-14",
+        "2017-05-12",
+        "2017-07-14",
+        "2017-08-14",
+        "2017-09-14",
+        "2017-11-14",
+        "2018-01-12",
+        "2018-03-14",
+        "2018-05-14",
+        "2018-07-13",
+        "2018-08-14",
+        "2018-09-14",
+        "2018-11-14",
+        "2019-01-14",
+        "2019-03-14",
+        "2019-05-14",
+        "2019-07-12",
+        "2019-08-14",
+        "2019-09-13",
+        "2019-11-14",
+        "2020-01-14",
+        "2020-03-13",
+        "2020-05-14",
+        "2020-07-14",
+        "2020-08-14",
+        "2020-09-14",
+        "2020-11-13",
+        "2021-01-14",
+        "2021-03-12",
+        "2021-05-14",
+        "2021-07-14",
+        "2021-08-13",
+        "2021-09-14",
+        "2021-11-12",
+        "2022-01-14",
+        "2022-03-14",
+        "2022-05-13",
+        "2022-07-14",
+        "2022-08-12",
+        "2022-09-14",
+        "2022-11-14",
+        "2023-01-13",
+        "2023-03-14",
+        "2023-05-12",
+        "2023-07-14",
+        "2023-08-14",
+        "2023-09-14",
+        "2023-11-14",
+        "2024-01-12",
+        "2024-03-14",
+        "2024-05-14",
+        "2024-07-12",
+        "2024-08-14",
+        "2024-09-13",
+        "2024-11-14",
+        "2025-01-14",
+        "2025-03-14",
+        "2025-05-14",
+        "2025-07-14",
+        "2025-08-14",
+        "2025-09-12",
+        "2025-11-14",
+        "2026-01-14",
+        "2026-03-13",
+        "2026-05-14",
+        "2026-07-14",
+        "2026-08-14",
+        "2026-09-14",
+        "2026-11-13",
+        "2027-01-14",
+        "2027-03-12",
+        "2027-05-14",
+        "2027-07-14",
+        "2027-08-13",
+        "2027-09-14",
+        "2027-11-12",
+        "2028-01-14",
+        "2028-03-14",
+        "2028-05-12",
+        "2028-07-14",
+        "2028-08-14",
+        "2028-09-14",
+        "2028-11-14",
+        "2029-01-12",
+        "2029-03-14",
+        "2029-05-14",
+        "2029-07-13",
+        "2029-08-14",
+        "2029-09-14",
+        "2029-11-14",
+        "2030-07-12",
+        "2030-11-14"
+      ],
+      "kind": "future",
+      "model_unit": "USD/bu",
+      "multiplier": 50,
+      "price_factor": 0.01,
+      "quote_unit": "UScent/bu",
+      "rank": 1,
+      "roll_days": 25,
+      "symbol": "ZS"
+    }
+  },
+  "settings": {
+    "entry_z": 2.0,
+    "exit_z": 0.25,
+    "favorable_probability": 0.7,
+    "hmm_iterations": 200,
+    "hmm_risk_weights": {
+      "high": 0.0,
+      "low": 1.0,
+      "medium": 0.5
+    },
+    "hmm_tolerance": 0.001,
+    "min_hit_rate": 0.6,
+    "min_state_days": 25,
+    "seed": 42,
+    "state_confidence": 0.7,
+    "volatility_ratio": 1.25,
+    "volatility_window": 20,
+    "z_window": 20
+  },
+  "python": "3.12.16",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.13.1",
+    "scikit-learn": "1.6.1",
+    "hmmlearn": "0.3.3",
+    "statsmodels": "0.14.4",
+    "PyYAML": "6.0.2"
+  },
+  "train_end_inclusive": "2024-12-31",
+  "training_first": "2020-01-02",
+  "training_last": "2024-12-31",
+  "training_closes": 1258,
+  "evaluation_first": "2025-01-02",
+  "evaluation_last": "2025-12-31",
+  "evaluation_closes": 251,
+  "spread": {
+    "method": "ols",
+    "ols_intercept": 0.5378013286402883,
+    "training_engle_granger_pvalue": 0.11712781234374492,
+    "hedge_ratio": 0.4911485201715447,
+    "training_adf": {
+      "statistic": -0.9802995192912395,
+      "pvalue": 0.7603816164825741,
+      "lags": 23,
+      "nobs": 1234
+    }
+  },
+  "ar": {
+    "intercept": -0.007605583670489033,
+    "phi": 0.9979567213408237,
+    "nobs": 1257,
+    "residual_sd": 0.15441436754767573,
+    "aic": -1123.231124945292,
+    "bic": -1107.8216753195213,
+    "stationary": true,
+    "long_run_mean": -3.722244949964398
+  },
+  "hmm": {
+    "training_observations": 1238,
+    "features": [
+      "change",
+      "volatility"
+    ],
+    "scaler_mean": [
+      -0.0047522759350357635,
+      0.1334176610743978
+    ],
+    "scaler_scale": [
+      0.1554259232732011,
+      0.08053947013837409
+    ],
+    "iterations": 20,
+    "converged_to_tolerance": true,
+    "hit_iteration_limit": false,
+    "last_gain": 0.0009880308543870342,
+    "log_likelihood_history": [
+      -4141.007858909086,
+      -2718.6356269471476,
+      -2262.6240279833605,
+      -2130.374585727352,
+      -2128.8781759653134,
+      -2127.9762467815635,
+      -2127.359315966159,
+      -2127.192001596705,
+      -2127.16377708597,
+      -2127.1565157564487,
+      -2127.1528069165443,
+      -2127.150153203477,
+      -2127.14800555004,
+      -2127.14616866667,
+      -2127.14455171615,
+      -2127.14310550483,
+      -2127.1417999118335,
+      -2127.1406143931827,
+      -2127.1395336683368,
+      -2127.1385456374824
+    ],
+    "startprob": [
+      0.9999999721568261,
+      2.784317393156751e-08,
+      4.254756624601748e-67
+    ],
+    "transmat": [
+      [
+        0.014872193577895152,
+        0.9850470096129166,
+        8.079680918829304e-05
+      ],
+      [
+        0.9724831501520798,
+        0.021347153925323,
+        0.006169695922597159
+      ],
+      [
+        0.005300124714364213,
+        0.005836692330190902,
+        0.9888631829554448
+      ]
+    ],
+    "means": [
+      [
+        -0.04082101678287269,
+        -0.4123001657594805
+      ],
+      [
+        0.06416311961913894,
+        -0.41153565220324445
+      ],
+      [
+        -0.042266867624513746,
+        1.4632138749801866
+      ]
+    ],
+    "diagonal_variances": [
+      [
+        0.4484692030423263,
+        0.08021122103800689
+      ],
+      [
+        0.416741397412898,
+        0.07968580036332935
+      ],
+      [
+        3.0037839928552965,
+        1.5246154216272454
+      ]
+    ],
+    "last_training_posterior": [
+      0.5609834012362658,
+      0.43874994351088803,
+      0.000266655252846281
+    ],
+    "state_diagnostics": [
+      {
+        "state": 0,
+        "confident_days": 97,
+        "outcome_days": 97,
+        "filtered_occupancy": 0.38564453614116834,
+        "mean_trailing_volatility": 0.10587440127098213,
+        "inward_rate": 0.4845360824742268,
+        "continuation_days": 97,
+        "continuation_rate": 0.4948453608247423
+      },
+      {
+        "state": 1,
+        "confident_days": 103,
+        "outcome_days": 103,
+        "filtered_occupancy": 0.38904780273320677,
+        "mean_trailing_volatility": 0.10475074574124753,
+        "inward_rate": 0.36893203883495146,
+        "continuation_days": 103,
+        "continuation_rate": 0.42718446601941745
+      },
+      {
+        "state": 2,
+        "confident_days": 275,
+        "outcome_days": 275,
+        "filtered_occupancy": 0.22530766112562486,
+        "mean_trailing_volatility": 0.25018347108776257,
+        "inward_rate": 0.4218181818181818,
+        "continuation_days": 275,
+        "continuation_rate": 0.45454545454545453
+      }
+    ],
+    "labels": {
+      "unstable": 2
+    },
+    "classification": "Training outcomes do not distinguish favorable and trending states",
+    "risk_sizing": {
+      "state_by_rank": {
+        "low": 1,
+        "medium": 0,
+        "high": 2
+      },
+      "weights": {
+        "high": 0.0,
+        "low": 1.0,
+        "medium": 0.5
+      },
+      "status": "provisional",
+      "metric": "mean_trailing_volatility on confident training days",
+      "interval_method": "Bartlett HAC, 95% family coverage using three Bonferroni contrasts",
+      "comparisons": {
+        "low/medium": {
+          "difference_ci": [
+            -0.0023506539359283555,
+            0.004597964995397592
+          ],
+          "passes_volatility_ratio": false
+        },
+        "medium/high": {
+          "difference_ci": [
+            0.0891856959597499,
+            0.19943244367381086
+          ],
+          "passes_volatility_ratio": true
+        }
+      },
+      "hac_lags": 19,
+      "reason": "low/medium has no statistically resolved difference, low/medium fails the configured volatility ratio"
+    }
+  },
+  "model_price_column": "close",
+  "target_sizing": {
+    "hmm_risk_multiplier": "Sum of filtered state probabilities through this close times their frozen rank weights",
+    "provisional_order": "Use the empirical rank when separation is weak. An unavailable rank gives NaN size.",
+    "target_weight_hmm": "signal_baseline times hmm_risk_multiplier",
+    "target_weight_combined": "signal_ar times hmm_risk_multiplier",
+    "zero_exposure": "Missing size targets zero. Opening from zero requires a qualifying strategy entry.",
+    "execution": "Apply signed weights to both hedged legs at the next tradable session"
+  },
+  "screening": {
+    "method": "ols",
+    "sessions": 1258,
+    "level_correlation": 0.7760860079738916,
+    "hedge_ratio_model": 0.4911485201715447,
+    "engle_granger_p": 0.11712781234374492,
+    "spread_adf_p": 0.7603816164825741,
+    "ar_phi": 0.9979567213408237,
+    "half_life_sessions": 338.8861277564515,
+    "first_half_mean": 0.443136059403683,
+    "second_half_mean": -3.6209747333059994,
+    "first_half_sd": 0.8767254809973821,
+    "second_half_sd": 1.2596651127584064
+  },
+  "output_sha256": {
+    "signals.csv": "9205d7682588df04ee7a2bf6d1303b2e609bfa2d68dc82afb753be7e7324bc89",
+    "leg_prices.csv": "ec789de450049a78c9157aa4cb2d3aaef08fcb799c89c4013db6bad96917e598"
+  }
+}

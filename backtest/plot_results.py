@@ -1,8 +1,6 @@
 """Equity-curve figure per pair and a presentation summary table (test period).
 
     python3 -m backtest.plot_results
-
-翻译：为每个配对画资金曲线，并生成测试期的汇总表。
 """
 from __future__ import annotations
 

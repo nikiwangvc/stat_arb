@@ -15,10 +15,6 @@ Execution rules (fixed before looking at results)
     No financing or margin model. Fixed capital, no compounding.
   * Exposure-matched controls use constants computed exactly as the repository does for the
     equity pairs: sum |HMM target| / sum |direction| over the validation period, frozen for the test.
-
-翻译：期货配对的带成本回测。Databento 日线按 UTC 计日，所以第 t 天收盘后才知道信号，在下一个交易日收盘成交；
-仓位按真实合约持有并用该合约自己的价格结算；换月时流水线会平仓；满仓 = 总名义金额等于资本（每对 1000 万美元）；
-成本：每张合约每边 2.5 美元佣金 + 1 个最小跳动的滑点；对照组常数用验证期计算并在测试期冻结。
 """
 from __future__ import annotations
 
