@@ -1,0 +1,3 @@
+# Paper-only interlock. The CLI also requires both submission and account confirmation flags.
+simulation_enabled: true
+allowlisted_account: DUR408573

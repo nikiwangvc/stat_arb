@@ -40,12 +40,7 @@ def build_spread(aligned: pd.DataFrame, legs: list[dict], pair: dict,
         raise ValueError(f"Unknown spread method: {method}")
     if not np.isfinite(beta) or beta == 0:
         raise ValueError("Require a finite, nonzero hedge ratio")
-    raw = pa - beta * pb
-    roll = aligned.roll_a | aligned.roll_b
-    incoming_previous = fa * aligned.previous_a - beta * fb * aligned.previous_b
-    adjustment = (raw.shift() - incoming_previous).where(roll, 0.0).cumsum()
-    frame = pd.DataFrame({"spread": raw + adjustment, "raw_spread": raw,
-                          "roll_adjustment": adjustment, "roll": roll, "hedge_ratio": beta})
+    frame = linked_spread(aligned, fa, fb, beta)
     training_spread = frame.spread[train]
     if training_spread.nunique() < 3:
         raise ValueError("Training spread has insufficient variation")
@@ -53,6 +48,17 @@ def build_spread(aligned: pd.DataFrame, legs: list[dict], pair: dict,
     meta.update(hedge_ratio=beta, training_adf={"statistic": float(adf[0]),
                 "pvalue": float(adf[1]), "lags": int(adf[2]), "nobs": int(adf[3])})
     return frame, meta
+
+
+def linked_spread(aligned, fa, fb, beta):
+    """Construct the roll-linked spread with a supplied, already-known hedge."""
+    pa, pb = fa * aligned.close_a, fb * aligned.close_b
+    raw = pa - beta * pb
+    roll = aligned.roll_a | aligned.roll_b
+    incoming_previous = fa * aligned.previous_a - beta * fb * aligned.previous_b
+    adjustment = (raw.shift() - incoming_previous).where(roll, 0.0).cumsum()
+    return pd.DataFrame({"spread": raw + adjustment, "raw_spread": raw,
+                          "roll_adjustment": adjustment, "roll": roll, "hedge_ratio": beta})
 
 
 def rolling_zscore(spread: pd.Series, window: int) -> tuple[pd.Series, pd.Series]:
