@@ -115,6 +115,30 @@ class TestDemo(unittest.TestCase):
                 d.begin_preview()
         d.placeOrder.assert_not_called()
 
+    def test_december_3_grain_entry_cannot_request_a_preview_or_submit(self):
+        d = self.d
+        d.pair, d.legs = "ZW_ZS", quotes("ZW_ZS")
+        d.record["bar"] = "2026-12-03"
+        with self.assertRaisesRegex(ValueError, "entry bars after"):
+            d.begin_preview()
+        d.placeOrder.assert_not_called()
+        d.record["bar"] = "2026-12-04"
+        d.begin_preview()
+        self.assertTrue(d.placeOrder.call_args.args[2].whatIf)
+
+    def test_window_expires_between_reservation_and_send(self):
+        d = self.d
+        d.phase, d.scheduled_date = "refresh", d.record["bar"]
+        d.ready.add("identity")
+        d.required, d.preview_limit = 100., .25
+        with patch("ibkr_demo.scheduled_day", side_effect=[d.scheduled_date, ValueError("STALE RUN")]):
+            with self.assertRaisesRegex(ValueError, "STALE RUN"):
+                d.advance()
+        d.placeOrder.assert_not_called()
+        replay = Journal(self.file)
+        self.assertIn(d.reference, replay.claims)
+        self.assertFalse(replay.unresolved)
+
     def test_margin_rejection_and_refresh(self):
         d = self.d
         for q in d.legs:
@@ -133,6 +157,11 @@ class TestDemo(unittest.TestCase):
         d.placeOrder.assert_not_called()
         state.rejectReason = ""
         state.commissionAndFees, state.initMarginChange, state.maintMarginChange = 1., "150", "160"
+        for field, value in (("marginCurrency", ""), ("initMarginChange", ""), ("maintMarginChange", "NaN")):
+            with self.subTest(field=field), patch.object(state, field, value), self.assertRaises(ValueError):
+                d.openOrder(8, c, o, state)
+            self.assertEqual(d.phase, "whatif")
+            d.placeOrder.assert_not_called()
         with patch.object(d,"cancelAccountSummary"), patch.object(d,"inventory"):
             d.openOrder(8, c, o, state)
         self.assertEqual(d.phase, "pre_refresh")
@@ -248,7 +277,7 @@ class TestDemo(unittest.TestCase):
         d.reqMktData.assert_not_called()
         d.reqTickByTickData.assert_not_called()
         d.inventory.assert_not_called()
-        d.disconnect.assert_called_once()
+        self.assertEqual(d.phase, "finished")
 
         results["HO_HO2"] = dict(action="enter", state="CONFIRMED ENTRY", bar="today")
         d.evaluate_signals()

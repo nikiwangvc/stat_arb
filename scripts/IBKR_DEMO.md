@@ -12,7 +12,7 @@ The signal records in `results/ibkr_demo/DUR408573/events.jsonl` include the UTC
 
 The runner uses the existing annual revised reversal strategy, completed UTC bars and archive overlap checks. A new confirmation can open a position. A continuing signal holds its original lots. A close-time transition to a flat target can close journal-owned positions in the two verified contracts. A changed contract, unmatched position or incomplete history requires review. The runner evaluates once per invocation. A limit order sent at invocation can fill at a different time and price from the historical next-close convention.
 
-The simulated sizing limit uses the repository’s primary/secondary 70/30 scenario. Each pair gets its share of a standalone daily risk budget of 0.1% of reported USD equity and an 80% collateral ceiling, further bounded by available funds and the original strategy lot count. Sizing uses the existing whole-lot risk function and 20 completed dollar changes. A sleeve too small for a hedged unit produces no entry.
+For verified Demo account DUR408573, ZW/ZS has a fixed daily dollar-volatility budget of $1,000 for new entry bars after December 3, 2026. HO/HO2 uses 0.1% of its 70% share of reported USD equity. The 70/30 equity allocation still determines each pair's 80% collateral ceiling, subject to available funds and the original strategy lot count. Sizing uses 20 completed daily dollar changes and the existing whole-contract hedge rules.
 
 ## Enable a paper strategy cycle
 
@@ -61,7 +61,7 @@ launchctl disable "$domain/$job"
 launchctl bootout "$domain/$job"
 ```
 
-Keep the Mac awake, logged in and set to America/New_York, with TWS serving the sole account DUR408573 on 127.0.0.1:7497. The runner accepts starts from 9:00:00 through 9:00:59 PM Monday through Friday. It claims the New York date in the locked journal before connecting. Late launches, repeat starts and exchange holidays cannot trigger catch-up orders. A disconnection ends the cycle. A new submission must reach the final check before 9:05 PM.
+Keep the Mac awake, logged in and set to America/New_York, with TWS serving the sole account DUR408573 on 127.0.0.1:7497. The weekday trigger is 9:00 PM. The `scheduled_window_minutes` setting in `config/ibkr_demo.yaml` defaults to 60, so starts and new order submissions are allowed from 9:00 PM until just before 10:00 PM. The runner logs `STALE RUN` outside that window. It claims the New York date in the locked journal before connecting and reserves each order before sending. A missed day is skipped. Orders already sent continue through the existing monitoring and reconciliation checks.
 
 Both legs must have a completed bar for the scheduled date under the strategy's UTC convention. For a TWS extension, each leg must have a trade in the final 30-minute interval through its exchange close or UTC midnight. The existing archive must overlap the broker's two-week history request. Keep the native archive, expiry roster and fitted annual model current or the runner will log the missing inputs and skip the affected pair.
 

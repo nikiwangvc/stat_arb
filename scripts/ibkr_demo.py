@@ -26,13 +26,20 @@ ROOT = Path(__file__).resolve().parents[1]
 PAIRS = {"HO_HO2": ("HO", "HO2"), "ZW_ZS": ("ZW", "ZS")}
 ROUTES = {"HO_HO2": "NYMEX", "ZW_ZS": "CBOT"}
 TERMINAL = {"Filled", "Cancelled", "ApiCancelled", "Inactive"}
+DEFAULT_WINDOW_MINUTES = 60
 
 
-def scheduled_day(now, *, starting):
+class _CycleFinished(Exception):
+    """Leave ibapi's message loop before its finally block resets the connection."""
+
+
+def scheduled_day(now, window_minutes):
+    if type(window_minutes) is not int or not 1 <= window_minutes <= 180:
+        raise RuntimeError("scheduled_window_minutes must be a whole number from 1 to 180")
     local = now.astimezone(ZoneInfo("America/New_York"))
-    minutes = 1 if starting else 5
-    if local.weekday() >= 5 or local.hour != 21 or local.minute >= minutes:
-        raise ValueError(f"outside scheduled New York {'start' if starting else 'submission'} window: {local.isoformat()}")
+    elapsed_minutes = (local.hour - 21) * 60 + local.minute
+    if local.weekday() >= 5 or not 0 <= elapsed_minutes < window_minutes:
+        raise ValueError(f"STALE RUN: {local.isoformat()} outside the {window_minutes}-minute window from 9 PM New York")
     return local.date().isoformat()
 
 
@@ -110,6 +117,8 @@ class Journal:
         elif row["event"] == "sending":
             self.claims.add(row["ref"])
             self.unresolved.add(row["ref"])
+        elif row["event"] == "expired_before_send":
+            self.unresolved.remove(row["ref"])
         elif row["event"] == "reconciled":
             self.unresolved.remove(row["ref"])
             # Never adopt a position from the retired manual connectivity test.
@@ -272,7 +281,7 @@ class Demo(DryData):
         if self.phase == "whatif" and orderId == self.preview_id:
             if (not order.whatIf or order.orderRef != self.reference or orderState.warningText
                     or orderState.rejectReason or orderState.status not in ("PreSubmitted", "Submitted")
-                    or orderState.marginCurrency not in ("USD", "") or orderState.commissionAndFeesCurrency != "USD"):
+                    or orderState.marginCurrency != "USD" or orderState.commissionAndFeesCurrency != "USD"):
                 raise ValueError("TWS did not confirm a clean USD combo margin preview")
             expected_c, expected_o = self.check_send()
             def legs(bag):
@@ -357,7 +366,6 @@ class Demo(DryData):
         if not self.candidates:
             self.ok = self.cycle_ok
             self.phase = "finished"
-            self.disconnect()
             return
         self.pair = self.candidates.pop(0)
         self.active = None
@@ -428,20 +436,26 @@ class Demo(DryData):
         order.whatIf = True
         self.placeOrder(self.preview_id, c, order)
 
+    def check_scheduled_bar(self):
+        if self.scheduled_date:
+            day = scheduled_day(datetime.now(timezone.utc), self.window_minutes)
+            if day != self.scheduled_date or self.record["bar"] != day:
+                raise ValueError("STALE RUN: scheduled cycle or completed signal bar is stale")
+
     def check_send(self):
         self.check_inventory()
         if not self.isConnected() or not self.simulate or self.reference in self.journal.claims:
             raise ValueError("simulation interlock closed or ticket previously attempted")
         if self.confirmed_account != ACCOUNT or self.record["action"] not in ("enter", "exit"):
             raise ValueError("strategy signal and explicit paper account confirmation required")
-        if yaml.safe_load((ROOT/"config/ibkr_demo.yaml").read_text()) != {
-                "simulation_enabled": True, "allowlisted_account": ACCOUNT}:
+        if self.pair == "ZW_ZS" and self.record["action"] == "enter" and self.record["bar"] <= "2026-12-03":
+            raise ValueError("revised grain budget applies only to entry bars after 2026-12-03")
+        settings = yaml.safe_load((ROOT/"config/ibkr_demo.yaml").read_text())
+        self.window_minutes = settings.pop("scheduled_window_minutes", DEFAULT_WINDOW_MINUTES)
+        if settings != {"simulation_enabled": True, "allowlisted_account": ACCOUNT}:
             raise ValueError("strategy simulation interlock closed")
+        self.check_scheduled_bar()
         c, order = combo(self.pair, self.legs, self.lots, self.reference, account=self.expected_account)
-        if self.scheduled_date:
-            day = scheduled_day(datetime.now(timezone.utc), starting=False)
-            if day != self.scheduled_date or self.record["bar"] != day:
-                raise ValueError("scheduled cycle or completed signal bar is stale")
         funds = self.values["AvailableFunds"]
         if self.signal_day != datetime.now(timezone.utc).date():
             raise ValueError("UTC day changed; refresh completed history")
@@ -485,10 +499,16 @@ class Demo(DryData):
                 raise ValueError("previewed limit changed or preflight timed out")
             self.active = self.next_id
             self.next_id += 1
-            self.phase = "working"
-            self.until = time.monotonic() + 30
             self.journal.log("sending", ref=self.reference, order_id=self.active, pair=self.pair,
                              account=order.account, limit=order.lmtPrice, feed=self.legs[0]["mode"])
+            # A late wake or a slow journal fsync can cross the cutoff after preflight.
+            try:
+                self.check_scheduled_bar()
+            except ValueError as exc:
+                self.journal.log("expired_before_send", ref=self.reference, reason=str(exc))
+                raise
+            self.phase = "working"
+            self.until = time.monotonic() + 30
             self.placeOrder(self.active, c, order)
         elif self.phase == "reconcile" and complete:
             before = self.journal.owned.get(self.pair, {})
@@ -520,11 +540,13 @@ class Demo(DryData):
 
     def msgLoopTmo(self):
         self.advance()
+        if self.phase == "finished":
+            raise _CycleFinished
 
     def msgLoopRec(self):
         # Dispatch queued broker updates before evaluating the next step.
         if self.msg_queue.empty():
-            self.advance()
+            self.msgLoopTmo()
 
     def error(self, reqId, errorTime, errorCode, errorString, advancedOrderRejectJson=""):
         self.journal.log("ibkr", request=reqId, code=errorCode, message=errorString)
@@ -557,7 +579,7 @@ def main():
         day = None
         if args.scheduled:
             try:
-                day = scheduled_day(datetime.now(timezone.utc), starting=True)
+                day = scheduled_day(datetime.now(timezone.utc), settings.get("scheduled_window_minutes", DEFAULT_WINDOW_MINUTES))
             except ValueError as exc:
                 journal.log("scheduled_skip", reason=str(exc))
                 print(f"SKIP: {exc}")
@@ -589,6 +611,8 @@ def run_session(demo):
         demo.run()
         if demo.phase != "finished":
             raise RuntimeError(f"TWS disconnected during {demo.phase}; cycle stopped")
+    except _CycleFinished:
+        pass  # EClient.run() has left the decoder loop and disconnected in its finally block.
     except Exception as exc:
         journal.log("blocked", phase=demo.phase, reason=str(exc))
         raise

@@ -13,6 +13,31 @@ def test_quote_uses_exchange_timestamps():
     assert validate_quote(live_quote(), 1000) == [990, 995]
 
 
+def test_demo_entry_budgets_and_grain_account_scope():
+    from time import time
+    from scripts.ibkr_demo_plan import plans
+
+    stamp = int(time())
+    def snapshot(bid, ask):
+        return dict(live_quote(), bid=bid, ask=ask, last=bid, last_time=stamp,
+                    bbo=[stamp, bid, ask])
+
+    # December 3 sizing inputs. The planner has no broker connection.
+    signal = dict(action="enter", side=1, beta=.582453811171546, research_lots=[151, -88],
+                  covariance=[[191619.65460526, 121597.86184211], [121597.86184211, 448406.25]])
+    data = dict(pair="ZW_ZS", verified_account="DUR408573", nav=1_000_093.23, funds=1_000_000.,
+                signals={"ZW_ZS": signal}, quotes={"ZW": snapshot(588.75, 589.), "ZS": snapshot(1261.25, 1261.5)})
+    grain = plans(data)["ZW_ZS"]
+    assert grain["risk_usd"] == 1_000 and grain["lots"] == [2, -1]
+    assert grain["cap_usd"] == pytest.approx(240_022.3752)
+    for account in (None, "DU006", "DUR408573,U123"):
+        assert plans(dict(data, verified_account=account))["ZW_ZS"]["action"] == "blocked"
+
+    oil = dict(data, pair="HO_HO2", signals={"HO_HO2": dict(signal, beta=1., research_lots=[4, -4])},
+               quotes={"HO": snapshot(3., 3.01), "HO2": snapshot(3., 3.01)})
+    assert plans(oil)["HO_HO2"]["risk_usd"] == pytest.approx(.001 * .7 * data["nav"])
+
+
 @pytest.mark.parametrize("change", [
     {"last_time": 800}, {"last_time": 1001}, {"bbo": None}, {"last_feed": "delayed"},
     {"last_time": None}, {"ask": None}, {"bbo": [995, 2.9, 3.01]}, {"snapshot_error": True},

@@ -11,7 +11,7 @@ import yaml
 
 from backtest.candidates import CALENDARS
 from research.two_pair_audit.evaluate import risk_lots
-from scripts.ibkr_checks import validate_quote
+from scripts.ibkr_checks import PAPER_ACCOUNT, validate_quote
 from scripts.ibkr_dry_run import PAIRS, ROOT, SOURCE, active_months, preview
 
 
@@ -60,6 +60,10 @@ def plans(data):
                 fraction = .7 if pair == "HO_HO2" else .3
                 cap = .8 * min(nav * fraction, data["funds"])
                 risk = .001 * nav * fraction
+                if pair == "ZW_ZS":
+                    if data.get("verified_account") != PAPER_ACCOUNT:
+                        raise ValueError("grain risk budget requires the verified demo account")
+                    risk = 1_000.
                 # Cap the search by the unmodified strategy lot count as well as collateral.
                 cap = min(cap, (abs(record["research_lots"][0]) + .49) * (amounts[0] + ratio*amounts[1]))
                 x, y, why = risk_lots(ratio, np.asarray(record["covariance"]), amounts, risk, cap)
